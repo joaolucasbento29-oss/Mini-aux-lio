@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Minijoao - Oficial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { margin: 0; background-color: #000; color: white; overflow: hidden; font-family: 'Inter', sans-serif; }
+        canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+        .glass { background: rgba(255, 0, 0, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 0, 0, 0.2); border-radius: 15px; }
+        .active-tab { border-bottom: 3px solid #ff0000; color: #ff0000; }
+        .watermark { position: fixed; bottom: 10px; right: 10px; opacity: 0.3; font-size: 12px; pointer-events: none; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <canvas id="galaxyCanvas"></canvas>
+    <div class="watermark">Minijoao criador oficial</div>
+
+    <!-- TELA DE LOGIN -->
+    <div id="loginScreen" class="h-screen flex items-center justify-center p-4">
+        <div class="glass p-8 w-full max-w-sm text-center">
+            <svg class="w-16 h-16 mx-auto mb-6" viewBox="0 0 24 24" fill="none" stroke="#ff0000" stroke-width="2">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="#ff0000"/>
+            </svg>
+            <h1 class="text-2xl font-bold mb-6">LOGIN PAINEL</h1>
+            <input type="password" id="passInput" placeholder="Digite a senha" class="w-full bg-black/50 border border-red-900/50 p-3 rounded mb-4 text-center focus:outline-none focus:border-red-500">
+            <button onclick="checkLogin()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded transition">ENTRAR</button>
+            <p id="errorMsg" class="text-red-500 mt-2 text-sm hidden">Senha incorreta!</p>
+        </div>
+    </div>
+
+    <!-- PAINEL PRINCIPAL -->
+    <div id="dashboard" class="h-screen flex flex-col items-center justify-center p-4 hidden">
+        <div class="glass w-full max-w-md overflow-hidden">
+            <!-- ABAS -->
+            <div class="flex border-b border-red-900/30">
+                <button id="btnTabFunc" onclick="showTab('func')" class="flex-1 py-4 font-bold active-tab flex items-center justify-center gap-2">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+                    Funções
+                </button>
+                <button id="btnTabInfo" onclick="showTab('info')" class="flex-1 py-4 font-bold text-gray-400 flex items-center justify-center gap-2">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
+                    Informações
+                </button>
+            </div>
+
+            <!-- CONTEUDO FUNÇÕES -->
+            <div id="tabFunc" class="p-6 space-y-4">
+                <div class="flex items-center justify-between bg-white/5 p-4 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff0000" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8m-4-4h8"/></svg>
+                        <span>Reduzir Recuo</span>
+                    </div>
+                    <input type="checkbox" class="accent-red-600 w-5 h-5">
+                </div>
+                <div class="flex items-center justify-between bg-white/5 p-4 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff0000" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                        <span>Retirar Input Lag</span>
+                    </div>
+                    <input type="checkbox" class="accent-red-600 w-5 h-5">
+                </div>
+                <div class="flex items-center justify-between bg-white/5 p-4 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff0000" stroke-width="2"><path d="M2 20s1-1 1-4 5-2 8-2 8 2 10 2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span>Otimizar Touch</span>
+                    </div>
+                    <input type="checkbox" class="accent-red-600 w-5 h-5">
+                </div>
+
+                <button onclick="openGame()" class="w-full mt-6 bg-red-600 hover:bg-red-700 text-white font-black py-4 rounded-xl shadow-lg shadow-red-900/20 transform active:scale-95 transition">
+                    ABRIR FREE FIRE
+                </button>
+            </div>
+
+            <!-- CONTEUDO INFO -->
+            <div id="tabInfo" class="p-6 hidden text-center space-y-4">
+                <p class="text-gray-400">Versão: 1.0.4 Premium</p>
+                <p class="text-gray-400">Usuário: Conectado</p>
+                <p class="text-red-500 font-bold">Criador: Minijoao</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Lógica de Login
+        function checkLogin() {
+            const pass = document.getElementById('passInput').value;
+            if (pass === 'mini') {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+            } else {
+                const err = document.getElementById('errorMsg');
+                err.classList.remove('hidden');
+            }
+        }
+
+        // Troca de Abas
+        function showTab(tab) {
+            const func = document.getElementById('tabFunc');
+            const info = document.getElementById('tabInfo');
+            const btnF = document.getElementById('btnTabFunc');
+            const btnI = document.getElementById('btnTabInfo');
+
+            if (tab === 'func') {
+                func.classList.remove('hidden');
+                info.classList.add('hidden');
+                btnF.classList.add('active-tab');
+                btnI.classList.remove('active-tab');
+                btnI.classList.add('text-gray-400');
+            } else {
+                func.classList.add('hidden');
+                info.classList.remove('hidden');
+                btnI.classList.add('active-tab');
+                btnI.classList.remove('text-gray-400');
+                btnF.classList.remove('active-tab');
+                btnF.classList.add('text-gray-400');
+            }
+        }
+
+        // Deeplink Free Fire
+        function openGame() {
+            // Tentativa de abrir via URI direta do pacote Android
+            window.location.href = "intent://#Intent;package=com.dts.freefireth;end";
+        }
+
+        // Background Galaxy Canvas
+        const canvas = document.getElementById('galaxyCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 1.5;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 0, 0, 0.5)';
+                ctx.fill();
+            }
+        }
+
+        function createParticles() {
+            for (let i = 0; i < 100; i++) particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.update();
+                p.draw();
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 100) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(255, 0, 0, ${1 - dist / 100})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = () => {
+            initCanvas();
+            createParticles();
+            animate();
+        }
+        window.onresize = initCanvas;
+    </script>
+</body>
+</html>
